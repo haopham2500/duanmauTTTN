@@ -2,11 +2,16 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BrandController;
+use App\Http\Controllers\Api\CustomerActivityController;
 use App\Http\Controllers\Api\CustomerAllocationController;
+use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\OpportunityController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
 use App\Http\Controllers\Api\QuotationApprovalController;
+use App\Http\Controllers\Api\QuotationController;
 use App\Http\Controllers\Api\SalesTargetController;
 use App\Http\Controllers\Api\TeamPipelineController;
 use App\Http\Controllers\Api\UserController;
@@ -67,4 +72,48 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/notifications/{id}/read', [NotificationController::class, 'markRead']);
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead']);
     Route::post('/scheduler/run-alerts', [NotificationController::class, 'runAlertsNow']);
+
+    // =========================================================================
+    // Sales Core Routes (Người A - Row-Level Policy Enforced)
+    // =========================================================================
+    Route::prefix('sales')->group(function () {
+        // 1. Customers CRUD
+        Route::get('/customers', [CustomerController::class, 'index']);
+        Route::post('/customers', [CustomerController::class, 'store']);
+        Route::get('/customers/{id}', [CustomerController::class, 'show']);
+        Route::put('/customers/{id}', [CustomerController::class, 'update']);
+        Route::delete('/customers/{id}', [CustomerController::class, 'destroy']);
+
+        // 2. Customer Activities & Follow-ups
+        Route::get('/activities/follow-ups', [CustomerActivityController::class, 'upcomingFollowUps']);
+        Route::get('/customers/{customerId}/activities', [CustomerActivityController::class, 'indexByCustomer']);
+        Route::post('/customers/{customerId}/activities', [CustomerActivityController::class, 'store']);
+        Route::put('/activities/{id}', [CustomerActivityController::class, 'update']);
+        Route::patch('/activities/{id}/toggle-complete', [CustomerActivityController::class, 'toggleComplete']);
+        Route::delete('/activities/{id}', [CustomerActivityController::class, 'destroy']);
+
+        // 3. Personal Sales Pipeline (Opportunities)
+        Route::get('/opportunities', [OpportunityController::class, 'index']);
+        Route::post('/opportunities', [OpportunityController::class, 'store']);
+        Route::get('/opportunities/{id}', [OpportunityController::class, 'show']);
+        Route::put('/opportunities/{id}', [OpportunityController::class, 'update']);
+        Route::patch('/opportunities/{id}/stage', [OpportunityController::class, 'updateStage']);
+        Route::delete('/opportunities/{id}', [OpportunityController::class, 'destroy']);
+
+        // 4 & 5. Multi-Version Quotations + PDF Export + Queued Email
+        Route::get('/quotations', [QuotationController::class, 'index']);
+        Route::post('/quotations', [QuotationController::class, 'store']);
+        Route::get('/quotations/{id}', [QuotationController::class, 'show']);
+        Route::put('/quotations/{id}', [QuotationController::class, 'update']);
+        Route::delete('/quotations/{id}', [QuotationController::class, 'destroy']);
+        Route::post('/quotations/{id}/new-version', [QuotationController::class, 'createNewVersion']);
+        Route::get('/quotations/{id}/pdf', [QuotationController::class, 'exportPdf']);
+        Route::post('/quotations/{id}/send-email', [QuotationController::class, 'sendEmail']);
+
+        // 6. Orders & Quotation-to-Order Conversion
+        Route::post('/quotations/{quotationId}/convert-to-order', [OrderController::class, 'convertFromQuotation']);
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::get('/orders/{id}', [OrderController::class, 'show']);
+        Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+    });
 });

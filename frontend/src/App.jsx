@@ -13,7 +13,10 @@ import ProductFormPage from './pages/ProductFormPage'
 import BrandsPage from './pages/BrandsPage'
 import UsersPage from './pages/UsersPage'
 import NotificationsPage from './pages/NotificationsPage'
-import ModulePlaceholderPage from './pages/ModulePlaceholderPage'
+import SalesCustomersPage from './pages/sales/SalesCustomersPage'
+import SalesOpportunitiesPage from './pages/sales/SalesOpportunitiesPage'
+import SalesQuotationsPage from './pages/sales/SalesQuotationsPage'
+import SalesOrdersPage from './pages/sales/SalesOrdersPage'
 
 export default function App() {
   return (
@@ -48,17 +51,14 @@ export default function App() {
 
               <Route path="/notifications" element={<NotificationsPage />} />
 
-              {/* Sales placeholder routes (dành cho Người A tích hợp) */}
-              <Route
-                path="/sales/*"
-                element={
-                  <ModulePlaceholderPage
-                    step="Phân hệ Người A (Sales Core)"
-                    title="Khu vực làm việc của Sales"
-                    description="Nơi tích hợp các màn hình Hồ sơ khách hàng, Lịch sử tương tác, Pipeline, Báo giá PDF và Đơn hàng của Người A."
-                  />
-                }
-              />
+              {/* Sales Core routes (Người A) */}
+              <Route element={<ProtectedRoute allowedRoles={['sales', 'manager', 'admin']} />}>
+                <Route path="/sales/customers" element={<SalesCustomersPage />} />
+                <Route path="/sales/opportunities" element={<SalesOpportunitiesPage />} />
+                <Route path="/sales/quotations" element={<SalesQuotationsPage />} />
+                <Route path="/sales/orders" element={<SalesOrdersPage />} />
+                <Route path="/sales/*" element={<Navigate to="/sales/customers" replace />} />
+              </Route>
             </Route>
           </Route>
 
