@@ -55,3 +55,18 @@ export const CUSTOMER_TYPE_META = {
   potential: { label: 'Tiềm năng', badge: 'bg-amber-100 text-amber-800' },
   loyal: { label: 'Thân thiết', badge: 'bg-emerald-100 text-emerald-700' },
 }
+
+export const ACTIVITY_TYPE_META = {
+  call: { label: 'Gọi điện', badge: 'bg-sky-100 text-sky-700' },
+  zalo: { label: 'Nhắn Zalo', badge: 'bg-blue-100 text-blue-700' },
+  meeting: { label: 'Gặp trực tiếp', badge: 'bg-indigo-100 text-indigo-700' },
+  email: { label: 'Gửi Email', badge: 'bg-violet-100 text-violet-700' },
+  site_survey: { label: 'Khảo sát xưởng', badge: 'bg-emerald-100 text-emerald-700' },
+}
+
+export const ORDER_STATUS_META = {
+  confirmed: { label: 'Đã xác nhận', badge: 'bg-sky-100 text-sky-700' },
+  delivering: { label: 'Đang giao hàng', badge: 'bg-amber-100 text-amber-800' },
+  completed: { label: 'Hoàn thành', badge: 'bg-emerald-100 text-emerald-700' },
+  cancelled: { label: 'Đã hủy', badge: 'bg-rose-100 text-rose-700' },
+}
